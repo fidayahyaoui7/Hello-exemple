@@ -49,7 +49,7 @@ Parcours de la démo en 5 étapes :
 | 4 | Lire le résultat | jauge de score, détail par domaine, compétences acquises |
 | 5 | Agir | onglets **Manquantes** et **Conseils**, export du rapport PDF |
 
-![Les trois onglets de l'écran Résultat](docs/img/resultat.png)
+![Les trois onglets de l'écran Résultat](resultat.png)
 
 ---
 
@@ -93,7 +93,7 @@ De nombreuses entreprises trient les candidatures avec des logiciels (**ATS**) q
 
 ## 4. Architecture
 
-![Architecture de CVMatch](docs/img/architecture.png)
+![Architecture de CVMatch](architecture.png)
 
 Trois couches, chacune avec une responsabilité :
 
@@ -109,7 +109,7 @@ Côté mobile, le code suit lui aussi trois couches : **écran → `AnalysisProv
 
 ### 5.1 La chaîne de traitement
 
-![Chaîne de traitement](docs/img/pipeline.png)
+![Chaîne de traitement](pipeline.png)
 
 1. `POST /upload` : le PDF devient du texte, est anonymisé, puis les compétences sont extraites (dictionnaire + LLM, chaque compétence étant justifiée par une phrase du CV).
 2. `POST /match` : l'offre suit le même chemin, ses compétences sont triées par importance, puis comparées à celles du CV (preuve exacte, déduite ou proche ; embeddings pour les compétences hors dictionnaire). Le score est pondéré par l'importance de chaque compétence, et détaillé par domaine.
@@ -117,17 +117,17 @@ Côté mobile, le code suit lui aussi trois couches : **écran → `AnalysisProv
 
 ### 5.2 Les échanges, de bout en bout
 
-![Diagramme de séquence d'une analyse](docs/img/sequence-analyse.png)
+![Diagramme de séquence d'une analyse](sequence-analyse.png)
 
 ### 5.3 Comment le score est calculé
 
-![Calcul du score, avec un exemple chiffré](docs/img/score-calcul.png)
+![Calcul du score, avec un exemple chiffré](score-calcul.png)
 
 Pour **chaque compétence demandée**, on cherche la meilleure preuve dans le CV : exacte (1,0), déduite (1,0, par exemple *fastapi* implique *python*), proche (0,4, par exemple *react* et *angular*), ou, pour les compétences hors dictionnaire, par similarité d'embeddings. Le score vaut `100 × Σ(importance × couverture) ÷ Σ(importance)`. Les exigences pèsent de 1,0 à 0,7 selon leur place dans l'offre, et une compétence « serait un plus » pèse 0,35. Chaque score est donc **explicable** compétence par compétence.
 
 ### 5.4 L'intuition des embeddings
 
-![Embeddings : des compétences proches ont des vecteurs proches](docs/img/embeddings.png)
+![Embeddings : des compétences proches ont des vecteurs proches](embeddings.png)
 
 Un embedding représente un texte par un vecteur de nombres : deux expressions de même sens (« apprentissage automatique » et « machine learning ») ont des vecteurs voisins. CVMatch s'en sert pour comparer les compétences qui ne figurent pas dans son dictionnaire.
 
@@ -135,7 +135,7 @@ Un embedding représente un texte par un vecteur de nombres : deux expressions d
 
 ## 6. Application mobile
 
-![Écrans de l'application](docs/img/ecrans-mobile.png)
+![Écrans de l'application](ecrans-mobile.png)
 
 | Écran | Rôle |
 |-------|------|
@@ -149,37 +149,37 @@ Technologies : Flutter, **Provider** (état), **Dio** (HTTP), `file_picker`, `fl
 
 ### 6.1 Maquettes de conception
 
-![Maquettes de conception des écrans](docs/img/maquettes-conception.png)
+![Maquettes de conception des écrans](maquettes-conception.png)
 
 ### 6.2 Architecture du code mobile : trois couches
 
-![Écran, provider, service, backend](docs/img/code-trois-couches.png)
+![Écran, provider, service, backend](code-trois-couches.png)
 
 Un écran n'appelle **jamais** le réseau directement : il appelle le `AnalysisProvider`, qui appelle `ApiService`. Quand la réponse arrive, le provider appelle `notifyListeners()` et les écrans se redessinent.
 
 ### 6.3 Navigation
 
-![Navigation par onglets](docs/img/code-navigation.png)
+![Navigation par onglets](code-navigation.png)
 
 ### 6.4 Parcours d'une analyse dans l'application
 
-![Du clic sur Importer à l'affichage du résultat](docs/img/code-parcours-analyse.png)
+![Du clic sur Importer à l'affichage du résultat](code-parcours-analyse.png)
 
 ### 6.5 Le cycle de l'état
 
-![Action, état, notifyListeners, écrans redessinés](docs/img/code-etat-provider.png)
+![Action, état, notifyListeners, écrans redessinés](code-etat-provider.png)
 
 ### 6.6 Du JSON aux objets Dart
 
-![fromJson transforme le JSON en objets typés](docs/img/code-json-vers-objets.png)
+![fromJson transforme le JSON en objets typés](code-json-vers-objets.png)
 
 ### 6.7 La fonction analyze()
 
-![Organigramme de analyze()](docs/img/code-analyze.png)
+![Organigramme de analyze()](code-analyze.png)
 
 ### 6.8 La gestion des erreurs
 
-![Traduction des erreurs techniques en messages clairs](docs/img/code-erreurs.png)
+![Traduction des erreurs techniques en messages clairs](code-erreurs.png)
 
 ---
 
@@ -211,7 +211,7 @@ L'utilisateur est identifié de façon **anonyme** par l'en-tête `X-Device-Id` 
 
 ## 8. Modèle de données
 
-![Modèle de données](docs/img/modele-donnees.png)
+![Modèle de données](modele-donnees.png)
 
 Cinq tables : **user**, **cv**, **cv_skill** (compétences avec niveau et preuve), **job_offer** et **analysis** (score, résultat, conseils). Le texte du CV est stocké **anonymisé**. La base est SQLite en développement, PostgreSQL avec Docker.
 
@@ -288,7 +288,7 @@ cd backend && pytest --cov=app        # tests de l'API et de l'IA
 cd mobile  && flutter test            # tests des modèles et des écrans
 ```
 
-![Pipeline d'intégration continue](docs/img/ci.png)
+![Pipeline d'intégration continue](ci.png)
 
 À chaque `push` et chaque *pull request*, GitHub Actions exécute trois jobs : **backend** (tests, couverture minimale de 60 %), **docker** (validation du `docker-compose` et construction de l'image) et **mobile** (`flutter analyze` et `flutter test`).
 
@@ -373,9 +373,9 @@ Le dossier [`docs/explications/`](docs/explications) détaille chaque partie, po
 
 ## 14. Organisation du travail
 
-![Répartition des rôles dans le trinôme](docs/img/repartition-roles.png)
+![Répartition des rôles dans le trinôme](repartition-roles.png)
 
-![Planning prévisionnel sur 8 semaines](docs/img/planning-gantt.png)
+![Planning prévisionnel sur 8 semaines](planning-gantt.png)
 
 Méthode : une branche par fonctionnalité (`feature/...`), une *pull request* relue par un autre membre, des commits courts (`feat:`, `fix:`, `docs:`, `test:`), et une intégration continue qui bloque la fusion si un test échoue.
 
