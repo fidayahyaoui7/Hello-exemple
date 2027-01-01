@@ -1,3 +1,4 @@
+import sys, functools; print = functools.partial(print, file=sys.stderr)
 import os
 import requests
 import traceback

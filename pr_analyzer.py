@@ -2,7 +2,7 @@ import sys
 import os
 import traceback
 from typing import Any, List, Dict
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from github_integration import fetch_pr_changes
 from notion_client import Client
 from dotenv import load_dotenv
@@ -13,7 +13,7 @@ class PRAnalyzer:
         load_dotenv()
         
         # Initialize MCP Server
-        self.mcp = FastMCP("github_pr_analysis")
+        self.mcp = MCPServer("github_pr_analysis")
         print("MCP Server initialized", file=sys.stderr)
         
         # Initialize Notion client
